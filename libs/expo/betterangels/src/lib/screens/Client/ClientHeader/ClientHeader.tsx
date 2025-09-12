@@ -9,7 +9,7 @@ import {
   TextMedium,
   TextRegular,
 } from '@monorepo/expo/shared/ui-components';
-import { View } from 'react-native';
+import { Alert, TouchableOpacity, View } from 'react-native';
 import { enumDisplayLanguage } from '../../../static/enumDisplayMapping';
 import { ClientProfileQuery } from '../__generated__/Client.generated';
 import { ClientCaseManager } from './ClientCaseManager';
@@ -20,7 +20,9 @@ interface IClientHeaderProps {
 
 export function ClientHeader(props: IClientHeaderProps) {
   const { client } = props;
-
+  const onPressButton = () => {
+    Alert.alert('You tapped the button!');
+  };
   return (
     <View
       style={{
@@ -37,13 +39,19 @@ export function ClientHeader(props: IClientHeaderProps) {
           marginBottom: Spacings.xxs,
         }}
       >
-        <Avatar
-          mr="xs"
-          size="xl"
-          imageUrl={client?.profilePhoto?.url}
-          accessibilityLabel={`client's profile photo`}
-          accessibilityHint={`client's profile photo`}
-        />
+        <TouchableOpacity
+          accessibilityLabel="Close button"
+          accessibilityHint="Double tap to close the modal"
+          onPress={onPressButton}
+        >
+          <Avatar
+            mr="xs"
+            size="xl"
+            imageUrl={client?.profilePhoto?.url}
+            accessibilityLabel={`client's profile photo`}
+            accessibilityHint={`client's profile photo`}
+          />
+        </TouchableOpacity>
         <TextMedium size="lg">
           {client?.firstName} {client?.lastName}{' '}
           {client?.nickname && `(${client.nickname})`}
