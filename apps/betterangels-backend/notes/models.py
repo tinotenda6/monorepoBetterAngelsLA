@@ -23,12 +23,68 @@ if TYPE_CHECKING:
 
 
 @pghistory.track(
+    pghistory.InsertEvent("org_service_category.add"),
+    pghistory.UpdateEvent("org_service_category.update"),
+    pghistory.DeleteEvent("org_service_category.remove"),
+)
+class OrganizationServiceCategory(BaseModel):
+    name = models.CharField(max_length=100)
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT)
+    priority = models.PositiveIntegerField(blank=True, null=True)
+
+    def __str__(self) -> str:
+        return self.name
+
+    class Meta:
+        constraints = [models.UniqueConstraint("name", "organization", name="unique_name_org")]
+        ordering = ("priority",)
+        verbose_name_plural = "Service Categories"
+
+    objects = models.Manager()
+
+
+@pghistory.track(
+    pghistory.InsertEvent("org_service.add"),
+    pghistory.UpdateEvent("org_service.update"),
+    pghistory.DeleteEvent("org_service.remove"),
+)
+class OrganizationService(BaseModel):
+    label = models.CharField(max_length=100)
+    category = models.ForeignKey(
+        OrganizationServiceCategory, on_delete=models.SET_NULL, null=True, related_name="services"
+    )
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="services")
+    priority = models.PositiveIntegerField(blank=True, null=True)
+
+    def __str__(self) -> str:
+        return self.label
+
+    class Meta:
+        constraints = [models.UniqueConstraint("label", "organization", name="unique_label_org")]
+        ordering = ("priority",)
+
+    objects = models.Manager()
+
+    def revert_action(self, action: str, diff: Dict[str, Any], *args: Any, **kwargs: Any) -> None:
+        """This is here to support note reversion.
+
+        NoteReverter calls `obj.revert_action` on all related objects, deleting recently created ones.
+        An OrganizationService can't be deleted if it's referenced by a ServiceRequest object.
+        Because reversion is atomic, the ServiceRequests referencing a given OrganizationService still exist
+        when the reverter attempts to delete the OrganizationService object, causing an IntegrityError."""
+        pass
+
+
+@pghistory.track(
     pghistory.InsertEvent("service_request.add"),
     pghistory.UpdateEvent("service_request.update"),
     pghistory.DeleteEvent("service_request.remove"),
 )
 class ServiceRequest(BaseModel):
-    service = TextChoicesField(choices_enum=ServiceEnum)
+    service = models.ForeignKey(
+        OrganizationService, on_delete=models.PROTECT, related_name="service_requests", null=True, blank=True
+    )
+    service_enum = TextChoicesField(choices_enum=ServiceEnum, null=True, blank=True)
     service_other = models.CharField(max_length=100, null=True, blank=True)
     client_profile = models.ForeignKey(
         "clients.ClientProfile",
@@ -51,7 +107,7 @@ class ServiceRequest(BaseModel):
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
-        return str(self.service if not self.service_other else self.service_other)
+        return str(self.service_enum if not self.service_other else self.service_other)
 
     def revert_action(self, action: str, diff: Dict[str, Any], *args: Any, **kwargs: Any) -> None:
         match action:

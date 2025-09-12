@@ -17,6 +17,7 @@
     "baseUrl": ".",
     "paths": {
       "@betterangels/*": ["apps/betterangels/*"],
+      "@monorepo/apollo": ["libs/apollo/src/index.ts"],
       "@monorepo/assets": ["libs/assets/src/index.ts"],
       "@monorepo/expo/betterangels": ["libs/expo/betterangels/src/index.ts"],
       "@monorepo/expo/shared/clients": [
@@ -33,8 +34,9 @@
       ],
       "@monorepo/react/components": ["libs/react/components/src/index.ts"],
       "@monorepo/react/icons": ["libs/react/icons/src/index.ts"],
+      "@monorepo/react/shared": ["libs/react/shared/src/index.ts"],
       "@monorepo/react/shelter": ["libs/react/shelter/src/index.ts"],
-      "@monorepo/react/shared": ["libs/react/shared/src/index.ts"]
+      "@monorepo/react/storybook": ["libs/react/storybook/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -523,7 +523,8 @@ export type CreateNotePayload = NoteType | OperationInfo;
 
 export type CreateNoteServiceRequestInput = {
   noteId: Scalars['ID']['input'];
-  service: ServiceEnum;
+  serviceEnum?: InputMaybe<ServiceEnum>;
+  serviceId?: InputMaybe<Scalars['ID']['input']>;
   serviceOther?: InputMaybe<Scalars['String']['input']>;
   serviceRequestType: ServiceRequestTypeEnum;
 };
@@ -537,7 +538,8 @@ export type CreateProfileDataImportInput = {
 
 export type CreateServiceRequestInput = {
   clientProfile?: InputMaybe<Scalars['ID']['input']>;
-  service: ServiceEnum;
+  serviceEnum?: InputMaybe<ServiceEnum>;
+  serviceId?: InputMaybe<Scalars['ID']['input']>;
   serviceOther?: InputMaybe<Scalars['String']['input']>;
   status: ServiceRequestStatusEnum;
 };
@@ -751,6 +753,19 @@ export enum HmisAgencyEnum {
   Vash = 'VASH'
 }
 
+export type HmisLoginError = {
+  __typename?: 'HmisLoginError';
+  field?: Maybe<Scalars['String']['output']>;
+  message: Scalars['String']['output'];
+};
+
+export type HmisLoginSuccess = {
+  __typename?: 'HmisLoginSuccess';
+  hmisToken: Scalars['String']['output'];
+};
+
+export type HmisLoginSuccessHmisLoginError = HmisLoginError | HmisLoginSuccess;
+
 export type HmisProfileInput = {
   agency: HmisAgencyEnum;
   clientProfile?: InputMaybe<Scalars['ID']['input']>;
@@ -956,6 +971,7 @@ export type Mutation = {
   deleteSocialMediaProfile: DeleteSocialMediaProfilePayload;
   deleteTask: DeleteTaskPayload;
   googleAuth: AuthResponse;
+  hmisLogin: HmisLoginSuccessHmisLoginError;
   importClientProfile: ImportClientProfilePayload;
   importNote: ImportNotePayload;
   login: AuthResponse;
@@ -1104,6 +1120,12 @@ export type MutationDeleteTaskArgs = {
 
 export type MutationGoogleAuthArgs = {
   input: AuthInput;
+};
+
+
+export type MutationHmisLoginArgs = {
+  email: Scalars['String']['input'];
+  password: Scalars['String']['input'];
 };
 
 
@@ -1378,6 +1400,56 @@ export type OrganizationOrder = {
   name?: InputMaybe<Ordering>;
 };
 
+export type OrganizationServiceCategoryOrdering = {
+  id?: InputMaybe<Ordering>;
+  priority?: InputMaybe<Ordering>;
+};
+
+export type OrganizationServiceCategoryType = {
+  __typename?: 'OrganizationServiceCategoryType';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  priority?: Maybe<Scalars['Int']['output']>;
+  services: Array<OrganizationServiceType>;
+};
+
+
+export type OrganizationServiceCategoryTypeServicesArgs = {
+  ordering?: Array<OrganizationServiceOrdering>;
+  pagination?: InputMaybe<OffsetPaginationInput>;
+};
+
+export type OrganizationServiceCategoryTypeOffsetPaginated = {
+  __typename?: 'OrganizationServiceCategoryTypeOffsetPaginated';
+  pageInfo: OffsetPaginationInfo;
+  /** List of paginated results. */
+  results: Array<OrganizationServiceCategoryType>;
+  /** Total count of existing results. */
+  totalCount: Scalars['Int']['output'];
+};
+
+export type OrganizationServiceOrdering = {
+  id?: InputMaybe<Ordering>;
+  priority?: InputMaybe<Ordering>;
+};
+
+export type OrganizationServiceType = {
+  __typename?: 'OrganizationServiceType';
+  category: OrganizationServiceCategoryType;
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  priority?: Maybe<Scalars['Int']['output']>;
+};
+
+export type OrganizationServiceTypeOffsetPaginated = {
+  __typename?: 'OrganizationServiceTypeOffsetPaginated';
+  pageInfo: OffsetPaginationInfo;
+  /** List of paginated results. */
+  results: Array<OrganizationServiceType>;
+  /** Total count of existing results. */
+  totalCount: Scalars['Int']['output'];
+};
+
 export type OrganizationType = {
   __typename?: 'OrganizationType';
   id: Scalars['ID']['output'];
@@ -1480,6 +1552,8 @@ export type Query = {
   notes: NoteTypeOffsetPaginated;
   organizationMember: OrganizationMemberType;
   organizationMembers: OrganizationMemberTypeOffsetPaginated;
+  serviceCategories: OrganizationServiceCategoryTypeOffsetPaginated;
+  services: OrganizationServiceTypeOffsetPaginated;
   shelter: ShelterType;
   shelters: ShelterTypeOffsetPaginated;
   socialMediaProfile: SocialMediaProfileType;
@@ -1571,6 +1645,7 @@ export type QueryNoteArgs = {
 export type QueryNotesArgs = {
   filters?: InputMaybe<NoteFilter>;
   order?: InputMaybe<NoteOrder>;
+  ordering?: Array<NoteOrder>;
   pagination?: InputMaybe<OffsetPaginationInput>;
 };
 
@@ -1583,6 +1658,18 @@ export type QueryOrganizationMemberArgs = {
 
 export type QueryOrganizationMembersArgs = {
   organizationId: Scalars['String']['input'];
+  pagination?: InputMaybe<OffsetPaginationInput>;
+};
+
+
+export type QueryServiceCategoriesArgs = {
+  ordering?: Array<OrganizationServiceCategoryOrdering>;
+  pagination?: InputMaybe<OffsetPaginationInput>;
+};
+
+
+export type QueryServicesArgs = {
+  ordering?: Array<OrganizationServiceOrdering>;
   pagination?: InputMaybe<OffsetPaginationInput>;
 };
 
@@ -1764,15 +1851,12 @@ export enum ServiceEnum {
   SleepingBag = 'SLEEPING_BAG',
   SocialSecurityCardReplacement = 'SOCIAL_SECURITY_CARD_REPLACEMENT',
   SsiSsdi = 'SSI_SSDI',
-  Stabilize = 'STABILIZE',
   StimulusAssistance = 'STIMULUS_ASSISTANCE',
-  Storage = 'STORAGE',
   StorageBelongings = 'STORAGE_BELONGINGS',
   StorageDocuments = 'STORAGE_DOCUMENTS',
   Tarp = 'TARP',
   Tent = 'TENT',
   TherapistAppointment = 'THERAPIST_APPOINTMENT',
-  Transport = 'TRANSPORT',
   UnemploymentCertification = 'UNEMPLOYMENT_CERTIFICATION',
   VaccinePassport = 'VACCINE_PASSPORT',
   Water = 'WATER'
@@ -1791,7 +1875,8 @@ export type ServiceRequestType = {
   createdBy: UserType;
   dueBy?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
-  service: ServiceEnum;
+  service?: Maybe<OrganizationServiceType>;
+  serviceEnum?: Maybe<ServiceEnum>;
   serviceOther?: Maybe<Scalars['String']['output']>;
   status: ServiceRequestStatusEnum;
 };
@@ -2183,7 +2268,7 @@ export type UpdateTaskInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
   status?: InputMaybe<TaskStatusEnum>;
-  summary: Scalars['String']['input'];
+  summary?: InputMaybe<Scalars['String']['input']>;
   team?: InputMaybe<SelahTeamEnum>;
 };
 
