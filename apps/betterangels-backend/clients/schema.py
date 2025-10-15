@@ -34,6 +34,7 @@ from django.db.models import ForeignKey, Prefetch
 from graphql import GraphQLError
 from guardian.shortcuts import assign_perm
 from phonenumber_field.validators import validate_international_phonenumber
+from strawberry import ID
 from strawberry.types import Info
 from strawberry_django import mutations
 from strawberry_django.auth.utils import get_current_user
@@ -645,6 +646,34 @@ class Mutation:
                 raise PermissionError("You do not have permission to modify this client.")
 
             return cast(ClientProfileType, client_profile)
+
+    @strawberry_django.mutation(extensions=[HasRetvalPerm(perms=[ClientProfilePermissions.CHANGE])])
+    def delete_client_profile_photo(self, info: Info, data: DeleteDjangoObjectInput) -> DeletedObjectType:
+        with transaction.atomic():
+            print(f"{info} here, id here {id}")
+            user = get_current_user(info)
+            try:
+                client_profile = filter_for_user(
+                    ClientProfile.objects.all(),
+                    user,
+                    [ClientProfilePermissions.CHANGE],
+                ).get(id=data.id)
+                print("HEREHEREHERE")
+                print(client_profile.date_of_birth)
+                # Delete the file from storage
+                if client_profile.profile_photo:
+                    print("DELETING")
+                    client_profile.profile_photo.delete(save=False)
+                print("HEREHEREHERERERERE")
+
+                # Clear the field in the DB
+                client_profile.profile_photo = None
+                client_profile.save()
+
+            except ClientProfile.DoesNotExist:
+                raise PermissionError("You do not have permission to modify this client.")
+
+            return DeletedObjectType(id=client_profile)
 
     # Data Import
     @strawberry_django.mutation(

@@ -9,10 +9,12 @@ import {
   TextMedium,
   TextRegular,
 } from '@monorepo/expo/shared/ui-components';
-import { Alert, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { enumDisplayLanguage } from '../../../static/enumDisplayMapping';
 import { ClientProfileQuery } from '../__generated__/Client.generated';
 import { ClientCaseManager } from './ClientCaseManager';
+import PictureModal from './PictureModal';
 
 interface IClientHeaderProps {
   client: ClientProfileQuery['clientProfile'] | undefined;
@@ -20,9 +22,12 @@ interface IClientHeaderProps {
 
 export function ClientHeader(props: IClientHeaderProps) {
   const { client } = props;
+  const [selectedDocument, setSelectedDocument] = useState(false);
   const onPressButton = () => {
-    Alert.alert('You tapped the button!');
+    // Alert.alert('You tapped the button!');
+    setSelectedDocument(true);
   };
+
   return (
     <View
       style={{
@@ -100,6 +105,15 @@ export function ClientHeader(props: IClientHeaderProps) {
           <LocationDotIcon color={Colors.PRIMARY_EXTRA_DARK} />
           <TextRegular>{client.residenceAddress}</TextRegular>
         </View>
+      )}
+
+      {client?.profilePhoto && (
+        <PictureModal
+          isModalVisible={!!selectedDocument}
+          closeModal={() => setSelectedDocument(false)}
+          clientId={client?.id}
+          imageUrl={client?.profilePhoto?.url}
+        />
       )}
     </View>
   );

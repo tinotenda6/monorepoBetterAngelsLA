@@ -571,6 +571,8 @@ union DeleteClientHouseholdMemberPayload = ClientHouseholdMemberType | Operation
 
 union DeleteClientProfilePayload = DeletedObjectType | OperationInfo
 
+union DeleteClientProfilePhotoPayload = DeletedObjectType | OperationInfo
+
 union DeleteCurrentUserPayload = DeletedObjectType | OperationInfo
 
 input DeleteDjangoObjectInput {
@@ -1153,6 +1155,7 @@ type Mutation {
   deleteClientProfile(data: DeleteDjangoObjectInput!): DeleteClientProfilePayload!
   createClientDocument(data: CreateClientDocumentInput!): CreateClientDocumentPayload! @hasPerm(permissions: [{app: "common", permission: "add_attachment"}], any: true)
   updateClientProfilePhoto(data: ClientProfilePhotoInput!): UpdateClientProfilePhotoPayload! @hasRetvalPerm(permissions: [{app: "clients", permission: "change_clientprofile"}], any: true)
+  deleteClientProfilePhoto(data: DeleteDjangoObjectInput!): DeleteClientProfilePhotoPayload! @hasRetvalPerm(permissions: [{app: "clients", permission: "change_clientprofile"}], any: true)
   createClientProfileDataImport(data: CreateProfileDataImportInput!): CreateClientProfileDataImportPayload! @hasPerm(permissions: [{app: "clients", permission: "add_clientprofileimportrecord"}], any: true)
   importClientProfile(data: ImportClientProfileInput!): ImportClientProfilePayload! @hasPerm(permissions: [{app: "clients", permission: "add_clientprofileimportrecord"}], any: true)
   hmisLogin(email: String!, password: String!): UserTypeHmisLoginError!

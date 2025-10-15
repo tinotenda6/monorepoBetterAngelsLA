@@ -567,6 +567,8 @@ export type DeleteClientHouseholdMemberPayload = ClientHouseholdMemberType | Ope
 
 export type DeleteClientProfilePayload = DeletedObjectType | OperationInfo;
 
+export type DeleteClientProfilePhotoPayload = DeletedObjectType | OperationInfo;
+
 export type DeleteCurrentUserPayload = DeletedObjectType | OperationInfo;
 
 export type DeleteDjangoObjectInput = {
@@ -1157,6 +1159,7 @@ export type Mutation = {
   deleteClientDocument: DeleteClientDocumentPayload;
   deleteClientHouseholdMember: DeleteClientHouseholdMemberPayload;
   deleteClientProfile: DeleteClientProfilePayload;
+  deleteClientProfilePhoto: DeleteClientProfilePhotoPayload;
   deleteCurrentUser: DeleteCurrentUserPayload;
   deleteHmisProfile: DeleteHmisProfilePayload;
   deleteMood: DeleteMoodPayload;
@@ -1280,6 +1283,11 @@ export type MutationDeleteClientHouseholdMemberArgs = {
 
 
 export type MutationDeleteClientProfileArgs = {
+  data: DeleteDjangoObjectInput;
+};
+
+
+export type MutationDeleteClientProfilePhotoArgs = {
   data: DeleteDjangoObjectInput;
 };
 

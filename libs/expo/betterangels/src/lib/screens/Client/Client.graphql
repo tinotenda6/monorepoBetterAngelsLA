@@ -156,3 +156,20 @@ mutation DeleteClientDocument($id: ID!) {
     }
   }
 }
+
+mutation DeleteClientProfilePhoto($id: ID!) {
+  deleteClientProfilePhoto( data: {id: $id}) {
+    ... on OperationInfo {
+      messages {
+        kind
+        field
+        message
+      }
+    }
+
+    ... on DeletedObjectType {
+      id
+    }
+  }
+}
+
